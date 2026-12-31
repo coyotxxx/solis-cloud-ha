@@ -117,6 +117,8 @@ automation:
 - API SolisCloud ma limity częstotliwości - od v1.1.0 integracja zachowuje
   minimum 3 sekundy odstępu między zapytaniami i ponawia nieudane
   zapytanie do 3 razy (przerwy 2 s i 5 s), zanim oznaczy sensory jako niedostępne
+- Od v1.1.1, jeśli SolisCloud nie odpowiada podczas startu Home Assistant, integracja
+  sama ponawia start aż do skutku, bez ręcznego przeładowania
 - Dane odświeżane są co 2 minuty
 - Sprawdź czy na koncie SolisCloud są stacje/falowniki
 

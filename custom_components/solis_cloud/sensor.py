@@ -26,7 +26,6 @@ from homeassistant.const import (
     PERCENTAGE,
 )
 from homeassistant.core import HomeAssistant
-from homeassistant.helpers.aiohttp_client import async_get_clientsession
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 from homeassistant.helpers.update_coordinator import (
     CoordinatorEntity,
@@ -80,8 +79,9 @@ SENSOR_TYPES = [
 class SolisCloudDataUpdateCoordinator(DataUpdateCoordinator):
     """Class to manage fetching data from Solis Cloud API."""
 
-    def __init__(self, hass: HomeAssistant, session: aiohttp.ClientSession, config: dict) -> None:
+    def __init__(self, hass: HomeAssistant, session: aiohttp.ClientSession, entry: ConfigEntry) -> None:
         """Initialize."""
+        config = entry.data
         self.session = session
         self.key_id = config[CONF_KEY_ID]
         self.key_secret = config[CONF_KEY_SECRET]
@@ -96,6 +96,7 @@ class SolisCloudDataUpdateCoordinator(DataUpdateCoordinator):
         super().__init__(
             hass,
             _LOGGER,
+            config_entry=entry,
             name=DOMAIN,
             update_interval=timedelta(seconds=UPDATE_INTERVAL),
         )
@@ -264,14 +265,9 @@ async def async_setup_entry(
     async_add_entities: AddEntitiesCallback,
 ) -> None:
     """Set up sensors from a config entry."""
-    session = async_get_clientsession(hass)
-    config = hass.data[DOMAIN][config_entry.entry_id]
-    
-    coordinator = SolisCloudDataUpdateCoordinator(hass, session, config)
-    
-    # Fetch initial data
-    await coordinator.async_config_entry_first_refresh()
-    
+    # Koordynator z pierwszymi danymi przygotowuje __init__.py
+    coordinator = hass.data[DOMAIN][config_entry.entry_id]
+
     # Create sensors
     entities = []
     for sensor_type, name, unit, device_class, icon in SENSOR_TYPES:
